@@ -68,10 +68,10 @@
   // ---- Connaissances lues sur la page (prix à jour) ----
   function catalog() {
     const items = [];
-    document.querySelectorAll(".xc").forEach(c => items.push({
-      name: c.querySelector(".xc-name").textContent.trim(),
-      note: [c.querySelector(".xc-sub")?.textContent.trim(), c.dataset.dur ? "Durée : " + c.dataset.dur : "", c.dataset.days || "", c.dataset.tax || ""].filter(Boolean).join(" · "),
-      prices: [...c.querySelectorAll(".xc-prices .price:not(.na)")].map(priceText), anchor: "#excursions", tour: c.dataset.tour, url: c.getAttribute("href"),
+    document.querySelectorAll(".xc-pkg").forEach(c => items.push({
+      name: c.dataset.tour,
+      note: [c.dataset.sub, c.dataset.dur ? "Durée : " + c.dataset.dur : "", c.dataset.days || "", c.dataset.tax || ""].filter(Boolean).join(" · "),
+      prices: [...c.querySelectorAll(".price:not(.na)")].map(priceText), anchor: "#excursions", tour: c.dataset.tour, url: c.dataset.url,
       incl: (c.dataset.incl || "").split("|").filter(Boolean), policy: c.dataset.policy || "",
     }));
     return items;

@@ -172,3 +172,32 @@ APPORTER = {
  "quad": ["Chaussures fermées", "Vêtements qui peuvent se salir"],
  "toujours": ["Argent liquide pour les taxes non incluses, les souvenirs et les pourboires"],
 }
+
+# Excursions qui ont plusieurs forfaits : une seule carte sur l'accueil et une seule fiche,
+# qui détaille chaque forfait. Les anciennes adresses des forfaits redirigent vers la fiche.
+GROUPES = {
+ "chichen-itza": dict(cat="maya", name="Chichén Itzá", sub="La merveille du monde maya, en 2 forfaits",
+   img="/images/chichen-itza/pyramide-rayons.jpg",
+   desc="Chichén Itzá est l'une des sept nouvelles merveilles du monde et la plus célèbre cité maya du Yucatán. Sa pyramide de Kukulcán, son grand jeu de balle et son observatoire sont inoubliables. Choisissez le forfait qui vous convient.",
+   membres=[("chichen-itza-sunrise", "Sunrise"), ("chichen-itza-safari", "Safari")]),
+ "coba": dict(cat="maya", name="Cobá", sub="La cité maya cachée dans la jungle, en 2 forfaits",
+   img="/images/coba/nohoch-mul.jpg",
+   desc="Cobá est une ancienne cité maya au cœur de la jungle, reliée par de longues chaussées blanches, les sacbés. Sa grande pyramide, Nohoch Mul, est l'une des plus hautes du Yucatán. Choisissez le forfait qui vous convient.",
+   membres=[("coba-discovery", "Discovery"), ("coba-safari", "Safari")]),
+ "tulum": dict(cat="maya", name="Tulum", sub="Les ruines mayas face à la mer, en 2 forfaits",
+   img="/images/coba/tulum-ruines.jpg",
+   desc="Tulum est la seule grande cité maya construite au bord de la mer. Ses temples posés sur la falaise, face aux eaux turquoise des Caraïbes, offrent l'un des plus beaux panoramas du Mexique. Visitez-la le matin ou l'après-midi.",
+   membres=[("tulum-discovery", "Discovery (matin)"), ("tulum-sunset", "Sunset (après-midi)")]),
+ "akumal": dict(cat="mer", name="Akumal", sub="Nager avec les tortues de mer, en 2 forfaits",
+   img="/images/akumal/tortue-face.jpg",
+   desc="La baie d'Akumal, « le lieu des tortues » en maya, accueille des tortues marines qui viennent se nourrir près du rivage. Nagez à leurs côtés, en version courte ou avec plus d'action.",
+   membres=[("akumal-express", "Express"), ("akumal-adrenaline", "Adrenaline")]),
+ "cenotes-jungle": dict(cat="cenote", name="Cénotes", sub="Baignade dans les cénotes de la jungle, en 2 forfaits",
+   img="/images/coba/cenote-grotte-1.jpg",
+   desc="Les cénotes sont des puits naturels d'eau douce et cristalline, typiques de la péninsule du Yucatán. Les Mayas les considéraient comme des portes vers l'inframonde. Choisissez entre la sortie classique et le circuit safari.",
+   membres=[("cenotes", "Classique"), ("cenotes-safari", "Safari")]),
+ "quad": dict(cat="quad", name="Quad dans la jungle", sub="Pistes de terre et sensations fortes, en 2 forfaits",
+   img="/images/quad/jungle.jpg",
+   desc="Partez en quad sur les pistes de la jungle maya, entre boue, poussière et végétation luxuriante. Choisissez le parcours avec grotte ou l'aventure maya.",
+   membres=[("quad-grotte", "Avec grotte"), ("quad-aventure-maya", "Aventure maya")]),
+}

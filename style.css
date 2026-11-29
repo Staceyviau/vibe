@@ -466,3 +466,20 @@ h3 { font-size: 1.6rem; margin-bottom: .5rem; }
   .x-sticky .btn { padding: .8rem 1.6rem; }
   .x-page footer.footer { padding-bottom: 5.5rem; }
 }
+
+/* ---- Fiches à plusieurs forfaits ---- */
+.x-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .8rem; }
+.x-pick { display: grid; gap: .2rem; padding: 1rem 1.2rem; background: var(--white); border: 1px solid var(--line); color: inherit; text-decoration: none; transition: border-color .2s; }
+.x-pick:hover { border-color: var(--bronze); }
+.x-pick strong { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; }
+.x-pick span { font-size: .85rem; color: var(--muted); }
+.x-pick .x-pick-price b { color: var(--ink); font-weight: 500; }
+.x-pick .x-pick-price em { font-style: normal; }
+.x-pkg { margin-top: 2.6rem; padding-top: 2rem; border-top: 2px solid var(--ink); scroll-margin-top: 90px; }
+.x-pkg-tag { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--bronze); }
+.x-pkg h2 { font-family: var(--serif); font-size: 2rem; font-weight: 500; line-height: 1.1; }
+.x-pkg-name { color: var(--muted); font-style: italic; margin-top: .2rem; }
+.x-pkg > p + p { margin-top: .7rem; }
+.x-pkg .x-card { margin-top: 1.4rem; }
+.x-pkg h3 { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; margin: 1.6rem 0 .4rem; }
+#forfaits { scroll-margin-top: 90px; }
