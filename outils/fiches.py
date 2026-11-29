@@ -34,9 +34,11 @@ for slug, d in X.items():
     name = html.unescape(name_html)
     sub = grab(main, r'<p class="x-sub">(.*?)</p>')
     hero = grab(main, r'(<div class="x-hero[^"]*".*?</div>)')
-    if "x-hero-brand" in hero:
+    if "x-hero-brand" in hero or d.get("hero"):
         hero = f'<div class="x-hero" style="background-image:url({d["img"]})" role="img" aria-label="{esc(name)}"></div>'
     gallery = grab(main, r'(<div class="x-gallery">.*?</div>)')
+    if d.get("gal"):
+        gallery = '<div class="x-gallery">' + "".join(f'<img src="{src}" alt="{esc(alt)}" loading="lazy">' for src, alt in d["gal"]) + "</div>"
     card = grab(main, r'(<div class="x-card">.*?</div>\s*</div>)')
     facts = grab(main, r'(<dl class="x-facts">.*?</dl>)')
     facts = re.sub(r"<div><dt>Durée</dt>.*?</div>", "", facts)
