@@ -13,7 +13,7 @@ CATS = {
 
 # type d'équipement à prévoir : eau, site, quad
 X = {
- "el-cielo-cozumel": dict(cat="iles", dur="Environ 7 h", t="eau", img="/images/cozumel.jpg",
+ "el-cielo-cozumel": dict(cat="iles", dur="Environ 7 h", t="eau", img="/images/el-cielo-raie.jpg", hero=True,
    desc="Cap sur Cozumel et sur El Cielo, un banc de sable aux eaux peu profondes et cristallines où se reposent des dizaines d'étoiles de mer. Une journée de mer turquoise, de snorkeling sur les récifs et de farniente.",
    prog=["Traversée vers l'île de Cozumel", "Arrêt à El Cielo, le banc de sable des étoiles de mer", "Snorkeling sur les récifs coralliens (poissons tropicaux, raies, tortues selon les jours)", "Temps libre et retour"]),
  "chichen-itza-sunrise": dict(cat="maya", dur="Toute la journée", t="site eau", img="/images/chichen-itza/pyramide-rayons.jpg", hero=True,
