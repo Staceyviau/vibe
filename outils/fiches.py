@@ -1,17 +1,20 @@
-# Régénère les fiches /excursions/<slug>/ et le catalogue de l'accueil
-# à partir de outils/excursions.py et des sources outils/sources/<slug>.html
-# (prix, jours, taxes, inclusions). Usage : python3 outils/fiches.py
+# Régénère les fiches /excursions/<slug>/, les pages destinations (/excursions/tulum/…)
+# et le catalogue de l'accueil, à partir de outils/excursions.py et des sources
+# outils/sources/<slug>.html (prix, jours, taxes, inclusions). Usage : python3 outils/fiches.py
 import html, re, sys, shutil, pathlib
 from urllib.parse import quote
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "outils"))
-from excursions import X, CATS, APPORTER, GROUPES
+from excursions import X, CATS, APPORTER, DESTINATIONS
 
 esc = html.escape
 WA = "529841306938"
 SITE = "https://viberivieramaya.com"
-GROUPE_DE = {s: g for g, G in GROUPES.items() for s, _ in G["membres"]}
+PRINC = {}  # destination principale de chaque activité
+for dk, D in DESTINATIONS.items():
+    for a in D["act"]:
+        PRINC.setdefault(a, dk)
 
 
 def grab(s, pat, default=""):
@@ -28,11 +31,6 @@ def price_of(card):
     return f'<span class="price"{m.group(2)}><em>dès</em> <b class="mxn">{m.group(4)}</b></span>', val
 
 
-def url_of(slug):
-    g = GROUPE_DE.get(slug)
-    return f"/excursions/{g}/#{slug}" if g else f"/excursions/{slug}/"
-
-
 def gallery_html(items):
     return '<div class="x-gallery">' + "".join(f'<img src="{src}" alt="{esc(alt)}" loading="lazy">' for src, alt in items) + "</div>"
 
@@ -42,14 +40,38 @@ def apporter(kinds):
     return "".join(f"<li>{esc(a)}</li>" for a in app)
 
 
-# ---- 1. Lecture des données de chaque excursion ----
+def note_html(taxe):
+    note = [f"{taxe} : à payer sur place, en argent liquide."] if taxe else []
+    note.append("L'horaire de départ et le point de rencontre vous sont confirmés au moment de la réservation. Une question ? Écrivez-nous sur WhatsApp.")
+    return "".join(f"<p>{esc(n)}</p>" for n in note)
+
+
+def set_main(s, main):
+    s = re.sub(r"<main>.*</main>", lambda m: f"<main>{main}</main>", s, flags=re.S)
+    return s.replace('href="/#tarifs"', 'href="/#excursions"')
+
+
+def card_html(href, img, cat, name, sub, meta, price, extra="", ident=""):
+    return f"""          <a class="xc" href="{href}" data-cat="{cat}"{f' id="{ident}"' if ident else ''}>
+            <span class="xc-img"><img src="{img}" alt="{esc(name)}" loading="lazy" decoding="async"></span>
+            <span class="xc-body">
+              <span class="xc-cat">{esc(CATS[cat])}</span>
+              <span class="xc-name">{esc(name)}</span>
+              <span class="xc-sub">{esc(sub)}</span>
+              <span class="xc-meta"><span>{meta}</span><span class="xc-price">{price}</span></span>
+              <span class="xc-go">Voir →</span>{extra}
+            </span>
+          </a>"""
+
+
+# ---- 1. Lecture des données de chaque activité ----
 P = {}
 for slug, d in X.items():
     s = (ROOT / "outils" / "sources" / f"{slug}.html").read_text(encoding="utf-8")
     main = grab(s, r"<main>(.*)</main>")
     name_html = grab(main, r"<h1>(.*?)</h1>")
-    hero = grab(main, r'(<div class="x-hero[^"]*".*?</div>)')
     name = html.unescape(name_html)
+    hero = grab(main, r'(<div class="x-hero[^"]*".*?</div>)')
     if "x-hero-brand" in hero or d.get("hero"):
         hero = f'<div class="x-hero" style="background-image:url({d["img"]})" role="img" aria-label="{esc(name)}"></div>'
     gallery = grab(main, r'(<div class="x-gallery">.*?</div>)')
@@ -72,63 +94,33 @@ for slug, d in X.items():
                    prices=grab(card, r'(<div class="pr-prices">.*?</div>)'), resa=f"/?tour={quote(name)}#contact")
 
 
-def note_html(taxes):
-    note = [f"{t} : à payer sur place, en argent liquide." for t in dict.fromkeys(t for t in taxes if t)]
-    note.append("L'horaire de départ et le point de rencontre vous sont confirmés au moment de la réservation. Une question ? Écrivez-nous sur WhatsApp.")
-    return "".join(f"<p>{esc(n)}</p>" for n in note)
+def pkg(slug):
+    """Données cachées lues par l'assistante du site."""
+    p = P[slug]
+    return (f'<span class="xc-pkg" data-url="/excursions/{slug}/" data-tour="{esc(p["name"])}" data-sub="{esc(p["sub"])}" '
+            f'data-dur="{esc(X[slug]["dur"])}" data-days="{esc(p["jours"])}" data-tax="{esc(p["taxe"])}" '
+            f'data-incl="{esc(p["incl_items"])}" data-policy="{esc(p["policy"])}">{p["prices"]}</span>')
 
 
-# Une « entrée » = une carte sur l'accueil = une fiche (excursion seule ou excursion à plusieurs forfaits)
-ENTREES, vus = [], set()
+# ---- 2. Fiche de chaque activité ----
 for slug, d in X.items():
-    g = GROUPE_DE.get(slug)
-    if not g:
-        ENTREES.append(dict(key=slug, cat=d["cat"], name=P[slug]["name"], sub=P[slug]["sub"], img=d["img"],
-                            url=f"/excursions/{slug}/", dur=d["dur"], price=P[slug]["price"], membres=[slug]))
-    elif g not in vus:
-        vus.add(g)
-        G = GROUPES[g]
-        mem = [m for m, _ in G["membres"]]
-        best = min(mem, key=lambda m: P[m]["val"])
-        ENTREES.append(dict(key=g, cat=G["cat"], name=G["name"], sub=G["sub"], img=G["img"], url=f"/excursions/{g}/",
-                            dur=" · ".join(dict.fromkeys(X[m]["dur"] for m in mem)), price=P[best]["price"], membres=mem))
-
-
-def related(entree):
-    rel = [e for e in ENTREES if e["cat"] == entree["cat"] and e["key"] != entree["key"]][:3]
-    return "".join(f'<a class="x-rel" href="{e["url"]}"><img src="{e["img"]}" alt="" loading="lazy"><span>{esc(e["name"])}</span></a>' for e in rel)
-
-
-def tail(entree, resa_label, resa_href, sticky_price, wa_name, kinds, taxes, incl=""):
-    rel = related(entree)
-    wa = f"https://wa.me/{WA}?text=" + quote(f"Bonjour Vibe Riviera Maya ! Je souhaite réserver l'excursion « {wa_name} ». Date : … · Personnes : …")
-    return f"""
-      {incl}
-      <section class="x-block"><h2>À prévoir</h2><ul class="x-incl">{apporter(kinds)}</ul></section>
-      <section class="x-block"><h2>Bon à savoir</h2>{note_html(taxes)}</section>
-      <section class="x-block x-cta"><h2>Prêt à partir ?</h2><p>Envoyez-nous votre date et le nombre de personnes, on s'occupe du reste.</p><div class="x-actions"><a class="btn btn-dark" href="{resa_href}">{resa_label}</a><a class="btn btn-wa-solid" href="{wa}" target="_blank" rel="noopener">Réserver sur WhatsApp</a></div></section>
-      {"<section class='x-block'><h2>Vous aimerez aussi</h2><div class='x-rels'>" + rel + "</div></section>" if rel else ""}
-      <p class="x-back"><a href="/#excursions">← Toutes nos excursions</a></p>
-    </article>
-    <div class="x-sticky"><div class="x-sticky-price">{sticky_price}</div><a class="btn btn-dark" href="{resa_href}">Réserver</a></div>
-  """
-
-
-def set_main(s, main):
-    s = re.sub(r"<main>.*</main>", lambda m: f"<main>{main}</main>", s, flags=re.S)
-    return s.replace('href="/#tarifs"', 'href="/#excursions"')
-
-
-# ---- 2. Fiches des excursions seules ----
-for e in ENTREES:
-    if len(e["membres"]) > 1:
-        continue
-    slug = e["key"]; d = X[slug]; p = P[slug]
+    p = P[slug]
+    dk = PRINC.get(slug)
+    if dk:
+        sibs = [a for a in DESTINATIONS[dk]["act"] if a != slug][:3]
+        back = f'<a href="/excursions/{dk}/">← Toutes les activités : {esc(DESTINATIONS[dk]["name"])}</a>'
+        kicker = f'<a href="/excursions/{dk}/">{esc(DESTINATIONS[dk]["name"])}</a> · {esc(CATS[d["cat"]])}'
+    else:
+        sibs = [k for k, v in X.items() if v["cat"] == d["cat"] and k != slug and k not in PRINC][:3]
+        back = '<a href="/#excursions">← Toutes nos excursions</a>'
+        kicker = esc(CATS[d["cat"]])
+    rel = "".join(f'<a class="x-rel" href="/excursions/{k}/"><img src="{X[k]["img"]}" alt="" loading="lazy"><span>{esc(P[k]["name"])}</span></a>' for k in sibs)
     prog = "".join(f"<li>{esc(x)}</li>" for x in d["prog"])
+    wa = f"https://wa.me/{WA}?text=" + quote(f"Bonjour Vibe Riviera Maya ! Je souhaite réserver l'excursion « {p['name']} ». Date : … · Personnes : …")
     main = f"""
     {p["hero"]}
     <article class="container x-main">
-      <p class="kicker">{esc(CATS[d["cat"]])}</p>
+      <p class="kicker">{kicker}</p>
       <h1>{p["name_html"]}</h1>
       <p class="x-sub">{p["sub_html"]}</p>
       <p class="x-dur"><span>⏱ {esc(d["dur"])}</span></p>
@@ -136,104 +128,87 @@ for e in ENTREES:
       {p["gallery"]}
       {p["card"]}
       {p["facts"]}
-      <section class="x-block"><h2>Au programme</h2><ol class="x-prog">{prog}</ol></section>""" + tail(
-        e, "Réserver cette excursion", p["resa"], p["price"], p["name"], d["t"].split(), [p["taxe"]], p["incl"])
+      <section class="x-block"><h2>Au programme</h2><ol class="x-prog">{prog}</ol></section>
+      {p["incl"]}
+      <section class="x-block"><h2>À prévoir</h2><ul class="x-incl">{apporter(d["t"].split())}</ul></section>
+      <section class="x-block"><h2>Bon à savoir</h2>{note_html(p["taxe"])}</section>
+      <section class="x-block x-cta"><h2>Prêt à partir ?</h2><p>Envoyez-nous votre date et le nombre de personnes, on s'occupe du reste.</p><div class="x-actions"><a class="btn btn-dark" href="{p["resa"]}">Réserver cette excursion</a><a class="btn btn-wa-solid" href="{wa}" target="_blank" rel="noopener">Réserver sur WhatsApp</a></div></section>
+      {"<section class='x-block'><h2>Vous aimerez aussi</h2><div class='x-rels'>" + rel + "</div></section>" if rel else ""}
+      <p class="x-back">{back}</p>
+    </article>
+    <div class="x-sticky"><div class="x-sticky-price">{p["price"]}</div><a class="btn btn-dark" href="{p["resa"]}">Réserver</a></div>
+  """
     (ROOT / "excursions" / slug / "index.html").write_text(set_main(p["s"], main), encoding="utf-8")
 
-# ---- 3. Fiches des excursions à plusieurs forfaits ----
-for e in ENTREES:
-    if len(e["membres"]) == 1:
-        continue
-    g = e["key"]; G = GROUPES[g]; mem = e["membres"]; labels = dict(G["membres"])
-    gal = []
-    for m in mem:
-        for x in (X[m].get("gal") or [(X[m]["img"], P[m]["name"])]):
-            if x not in gal and x[0] != G["img"]:
-                gal.append(x)
-    gal = gal[:6]
-    choix = "".join(f'<a class="x-pick" href="#{m}"><strong>{esc(labels[m])}</strong><span>⏱ {esc(X[m]["dur"])}</span><span class="x-pick-price">{P[m]["price"]}</span></a>' for m in mem)
-    pkgs = ""
-    for m in mem:
-        prog = "".join(f"<li>{esc(x)}</li>" for x in X[m]["prog"])
-        pkgs += f"""
-      <section class="x-pkg" id="{m}">
-        <p class="x-pkg-tag">Forfait</p>
-        <h2>{esc(labels[m])}</h2>
-        <p class="x-pkg-name">{P[m]["name_html"]} · {P[m]["sub_html"]}</p>
-        <p class="x-dur"><span>⏱ {esc(X[m]["dur"])}</span></p>
-        <p>{esc(X[m]["desc"])}</p>
-        {P[m]["card"]}
-        {P[m]["facts"]}
-        <h3>Au programme</h3><ol class="x-prog">{prog}</ol>
-      </section>"""
-    kinds = sorted({k for m in mem for k in X[m]["t"].split()})
+# ---- 3. Pages destinations ----
+for dk, D in DESTINATIONS.items():
+    acts = D["act"]
+    first = acts[0]
+    best = min(acts, key=lambda a: P[a]["val"])
+    cards = "\n".join(card_html(f"/excursions/{a}/", X[a]["img"], X[a]["cat"], P[a]["name"], P[a]["sub"],
+                                f"⏱ {esc(X[a]['dur'])}", P[a]["price"], ident=a) for a in acts)
+    wa = f"https://wa.me/{WA}?text=" + quote(f"Bonjour Vibe Riviera Maya ! J'aimerais des conseils pour une excursion à {D['name']}. Date : … · Personnes : …")
     main = f"""
-    <div class="x-hero" style="background-image:url({G["img"]})" role="img" aria-label="{esc(G["name"])}"></div>
+    <div class="x-hero" style="background-image:url({D["img"]})" role="img" aria-label="{esc(D["name"])}"></div>
+    <article class="container x-main x-hub">
+      <p class="kicker">{esc(CATS[D["cat"]])}</p>
+      <h1>{esc(D["name"])}</h1>
+      <p class="x-sub">{esc(D["sub"])}</p>
+      <p class="x-dur"><span>{len(acts)} activités</span></p>
+      <p class="x-intro">{esc(D["desc"])}</p>
+    </article>
+    <section class="container x-hub-list">
+      <h2>Choisissez votre activité</h2>
+      <div class="xcs">
+{cards}
+      </div>
+    </section>
     <article class="container x-main">
-      <p class="kicker">{esc(CATS[G["cat"]])}</p>
-      <h1>{esc(G["name"])}</h1>
-      <p class="x-sub">{esc(G["sub"])}</p>
-      <p class="x-intro">{esc(G["desc"])}</p>
-      {gallery_html(gal) if gal else ""}
-      <section class="x-block" id="forfaits"><h2>Choisissez votre forfait</h2><div class="x-picks">{choix}</div></section>
-      {pkgs}""" + tail(e, "Choisir un forfait", "#forfaits", e["price"], G["name"], kinds,
-                      [P[m]["taxe"] for m in mem], "".join(P[m]["incl"] for m in mem))
-    old = mem[0]
-    s = set_main(P[old]["s"], main)
-    s = s.replace(f"/excursions/{old}/", f"/excursions/{g}/")
-    s = re.sub(r"<title>.*?</title>", lambda m: f"<title>{esc(G['name'])} | Vibe Riviera Maya</title>", s)
-    meta = esc(f"{G['name']} : {G['sub'][0].lower() + G['sub'][1:]}, au départ de Playa del Carmen et de la Riviera Maya. Prix en pesos mexicains. Réservation sur WhatsApp.")
+      <section class="x-block x-cta"><h2>Vous hésitez ?</h2><p>Dites-nous vos dates et ce que vous aimez : Stacey vous conseille l'activité idéale.</p><div class="x-actions"><a class="btn btn-wa-solid" href="{wa}" target="_blank" rel="noopener">Demander conseil sur WhatsApp</a><a class="btn btn-dark" href="/#contact">Faire une demande</a></div></section>
+      <p class="x-back"><a href="/#excursions">← Toutes nos excursions</a></p>
+    </article>
+    <div class="x-sticky"><div class="x-sticky-price">{P[best]["price"]}</div><a class="btn btn-dark" href="#{acts[0]}">Choisir</a></div>
+  """
+    s = set_main(P[first]["s"], main)
+    s = s.replace(f"/excursions/{first}/", f"/excursions/{dk}/")
+    s = re.sub(r"<title>.*?</title>", lambda m: f"<title>{esc(D['name'])} : excursions et activités | Vibe Riviera Maya</title>", s)
+    meta = esc(f"{D['name']} : {len(acts)} excursions et activités au départ de Playa del Carmen et de la Riviera Maya. {D['sub']}. Prix en pesos mexicains, réservation sur WhatsApp.")
     s = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + meta, s)
-    s = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + esc(G["sub"]), s)
-    s = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + esc(f"{G['name']} · Vibe Riviera Maya"), s)
-    s = re.sub(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m.group(1) + esc(G["name"]), s)
-    s = re.sub(r'("@type": "TouristTrip", "name": ")[^"]*', lambda m: m.group(1) + G["name"], s)
-    out = ROOT / "excursions" / g
+    s = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + esc(D["sub"]), s)
+    s = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + esc(f"{D['name']} · Vibe Riviera Maya"), s)
+    s = re.sub(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m.group(1) + esc(D["name"]), s)
+    s = re.sub(r'("@type": "TouristTrip", "name": ")[^"]*', lambda m: m.group(1) + D["name"], s)
+    out = ROOT / "excursions" / dk
     out.mkdir(exist_ok=True)
-    if (ROOT / "excursions" / old / "partage.jpg").exists() and not (out / "partage.jpg").exists():
-        shutil.copy(ROOT / "excursions" / old / "partage.jpg", out / "partage.jpg")
+    if (ROOT / "excursions" / first / "partage.jpg").exists() and not (out / "partage.jpg").exists():
+        shutil.copy(ROOT / "excursions" / first / "partage.jpg", out / "partage.jpg")
     (out / "index.html").write_text(s, encoding="utf-8")
-    for m in mem:  # anciennes adresses des forfaits : redirection vers la fiche commune
-        target = f"/excursions/{g}/#{m}"
-        (ROOT / "excursions" / m / "index.html").write_text(f"""<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>{esc(G["name"])} | Vibe Riviera Maya</title>
-<meta name="robots" content="noindex"><link rel="canonical" href="{SITE}/excursions/{g}/">
-<meta http-equiv="refresh" content="0; url={target}"><script>location.replace("{target}")</script></head>
-<body><p><a href="{target}">{esc(G["name"])}</a></p></body></html>
-""", encoding="utf-8")
 
-# ---- 4. Catalogue de l'accueil ----
+# ---- 4. Catalogue de l'accueil : une carte par destination, et les excursions seules ----
 chips = '<button class="chip on" data-cat="all">Toutes</button>' + "".join(
     f'<button class="chip" data-cat="{k}">{esc(v)}</button>' for k, v in CATS.items())
 cards = []
 for cat in CATS:
-    for e in ENTREES:
-        if e["cat"] != cat:
+    for dk, D in DESTINATIONS.items():
+        if D["cat"] != cat:
             continue
-        labels = dict(GROUPES[e["key"]]["membres"]) if len(e["membres"]) > 1 else {}
-        pk = "".join(
-            f'<span class="xc-pkg" data-url="{url_of(m)}" data-tour="{esc(P[m]["name"])}" data-sub="{esc(P[m]["sub"])}" data-dur="{esc(X[m]["dur"])}" data-days="{esc(P[m]["jours"])}" data-tax="{esc(P[m]["taxe"])}" data-incl="{esc(P[m]["incl_items"])}" data-policy="{esc(P[m]["policy"])}">{P[m]["prices"]}</span>'
-            for m in e["membres"])
-        sub = f'{len(labels)} forfaits : ' + " · ".join(labels.values()) if labels else e["sub"]
-        cards.append(f"""          <a class="xc" href="{e["url"]}" data-cat="{cat}">
-            <span class="xc-img"><img src="{e["img"]}" alt="{esc(e["name"])}" loading="lazy" decoding="async"></span>
-            <span class="xc-body">
-              <span class="xc-cat">{esc(CATS[cat])}</span>
-              <span class="xc-name">{esc(e["name"])}</span>
-              <span class="xc-sub">{esc(sub)}</span>
-              <span class="xc-meta"><span>⏱ {esc(e["dur"])}</span><span class="xc-price">{e["price"]}</span></span>
-              <span class="xc-go">Voir la fiche →</span>
-              <span class="xc-pkgs" hidden>{pk}</span>
-            </span>
-          </a>""")
+        acts = D["act"]
+        best = min(acts, key=lambda a: P[a]["val"])
+        hidden = '<span class="xc-pkgs" hidden>' + "".join(pkg(a) for a in acts if PRINC[a] == dk) + "</span>"
+        cards.append(card_html(f"/excursions/{dk}/", D["img"], cat, D["name"], D["sub"], f"{len(acts)} activités", P[best]["price"], hidden))
+    for slug, d in X.items():
+        if d["cat"] != cat or slug in PRINC:
+            continue
+        hidden = '<span class="xc-pkgs" hidden>' + pkg(slug) + "</span>"
+        cards.append(card_html(f"/excursions/{slug}/", d["img"], cat, P[slug]["name"], P[slug]["sub"], f"⏱ {esc(d['dur'])}", P[slug]["price"], hidden))
 catalog = f"""<!-- CATALOGUE:debut (généré par outils/fiches.py) -->
     <section id="excursions" class="section">
       <span id="tarifs" class="anchor"></span>
       <div class="container">
         <div class="section-head">
-          <p class="kicker">Toutes nos excursions</p>
+          <p class="kicker">Nos destinations</p>
           <h2>Choisissez votre aventure</h2>
-          <p class="sub">Toutes nos excursions partent de Playa del Carmen et de la Riviera Maya. Prix en pesos mexicains, par personne. Touchez une excursion pour voir sa fiche complète : forfaits, durée, programme et réservation.</p>
+          <p class="sub">Toutes nos excursions partent de Playa del Carmen et de la Riviera Maya. Prix en pesos mexicains, par personne. Touchez une destination pour voir toutes ses activités.</p>
         </div>
         <div class="chips" role="group" aria-label="Filtrer les excursions">{chips}</div>
         <div class="xcs">
@@ -250,17 +225,16 @@ idx.write_text(s, encoding="utf-8")
 # ---- 5. Liens internes et plan du site ----
 for f in list(ROOT.glob("blog/**/*.html")) + [ROOT / "excursions" / "index.html"]:
     t = f.read_text(encoding="utf-8")
-    n = re.sub(r'href="/excursions/([a-z0-9-]+)/"', lambda m: f'href="{url_of(m.group(1))}"' if m.group(1) in GROUPE_DE else m.group(0), t)
+    n = re.sub(r'href="/excursions/[a-z0-9-]+/#([a-z0-9-]+)"', lambda m: f'href="/excursions/{m.group(1)}/"' if m.group(1) in X else m.group(0), t)
     if n != t:
         f.write_text(n, encoding="utf-8")
 sm = ROOT / "sitemap.xml"
 if sm.exists():
     t = sm.read_text(encoding="utf-8")
-    for g, G in GROUPES.items():
-        for m, _ in G["membres"]:
-            t = re.sub(r"\s*<url>\s*<loc>" + re.escape(f"{SITE}/excursions/{m}/") + r"</loc>.*?</url>", "", t, flags=re.S)
-        if f"{SITE}/excursions/{g}/" not in t:
-            t = t.replace("</urlset>", f"  <url>\n    <loc>{SITE}/excursions/{g}/</loc>\n    <image:image><image:loc>{SITE}/excursions/{g}/partage.jpg</image:loc></image:image>\n  </url>\n</urlset>")
+    t = re.sub(r"\s*<url>\s*<loc>" + re.escape(SITE) + r"/excursions/[a-z0-9-]+/</loc>.*?</url>", "", t, flags=re.S)
+    urls = "".join(f"\n  <url>\n    <loc>{SITE}/excursions/{k}/</loc>\n    <image:image><image:loc>{SITE}/excursions/{k}/partage.jpg</image:loc></image:image>\n  </url>"
+                   for k in list(DESTINATIONS) + list(X))
+    t = t.replace("</urlset>", urls.lstrip("\n") + "\n</urlset>")
     sm.write_text(t, encoding="utf-8")
 
-print(f"{len(ENTREES)} fiches sur l'accueil ({len(X)} excursions, dont {len(GROUPES)} à plusieurs forfaits)")
+print(f"{len(DESTINATIONS)} destinations, {len(X)} fiches d'activités, {len(cards)} cartes sur l'accueil")

@@ -483,3 +483,9 @@ h3 { font-size: 1.6rem; margin-bottom: .5rem; }
 .x-pkg .x-card { margin-top: 1.4rem; }
 .x-pkg h3 { font-family: var(--serif); font-size: 1.4rem; font-weight: 500; margin: 1.6rem 0 .4rem; }
 #forfaits { scroll-margin-top: 90px; }
+
+/* ---- Pages destinations ---- */
+.x-hub-list { padding-top: 1rem; padding-bottom: 1rem; }
+.x-hub-list h2 { font-family: var(--serif); font-size: 2rem; font-weight: 500; margin-bottom: 1.2rem; }
+.x-hub-list .xc { scroll-margin-top: 90px; }
+.x-main .kicker a { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; }
