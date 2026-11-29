@@ -161,7 +161,7 @@ X = {
  "sian-ka-an": dict(cat="iles", dur="Environ 10 h", t="eau", img="/images/sian-kaan.jpg",
    desc="Sian Ka'an, « là où naît le ciel » en maya, est une immense réserve naturelle classée au patrimoine mondial de l'UNESCO. Lagunes, mangroves, canaux mayas et plages sauvages, avec la chance d'apercevoir tortues, dauphins et oiseaux.",
    prog=["Route vers la réserve de Sian Ka'an", "Découverte de la réserve en bateau : lagunes, mangroves et canaux", "Observation de la faune selon les jours", "Baignade", "Retour"]),
- "parc-xcaret": dict(cat="parc", dur="Journée complète", t="eau", img="/images/xcaret.jpg",
+ "parc-xcaret": dict(cat="parc", dur="Journée complète", t="eau", img="/images/xcaret.jpg", blog=("/blog/parc-xcaret/", "Une journée au parc Xcaret : le guide complet"),
    desc="Xcaret est le parc éco-archéologique le plus célèbre de la Riviera Maya, à quelques minutes de Playa del Carmen : rivières souterraines, plages, faune locale et le grand spectacle du soir, Xcaret México Espectacular.",
    prog=["Arrivée au parc", "Rivières souterraines, plages et sentiers", "Découverte de la faune et des traditions mexicaines", "Spectacle du soir", "Retour"]),
 }

@@ -130,6 +130,7 @@ for slug, d in X.items():
       {p["facts"]}
       <section class="x-block"><h2>Au programme</h2><ol class="x-prog">{prog}</ol></section>
       {p["incl"]}
+      {f'<section class="x-block"><h2>Notre guide</h2><div class="blog-links"><a href="{d["blog"][0]}"><strong>{esc(d["blog"][1])}</strong><span>Lire l&#39;article sur le blog</span></a></div></section>' if d.get("blog") else ""}
       <section class="x-block"><h2>À prévoir</h2><ul class="x-incl">{apporter(d["t"].split())}</ul></section>
       <section class="x-block"><h2>Bon à savoir</h2>{note_html(p["taxe"])}</section>
       <section class="x-block x-cta"><h2>Prêt à partir ?</h2><p>Envoyez-nous votre date et le nombre de personnes, on s'occupe du reste.</p><div class="x-actions"><a class="btn btn-dark" href="{p["resa"]}">Réserver cette excursion</a><a class="btn btn-wa-solid" href="{wa}" target="_blank" rel="noopener">Réserver sur WhatsApp</a></div></section>
