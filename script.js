@@ -247,6 +247,8 @@ const AVIS = [
   // { prenom: "Marie", origine: "Montréal", excursion: "Bacalar", note: 5, texte: "…", date: "2026-12" },
   { prenom: "Camille", origine: "Montréal", excursion: "Plusieurs excursions à Playa", note: 5, date: "2026-12",
     texte: "Merci à Anastasia pour la facilité de booker les excursions et pour son accueil et sa bonne énergie. Je ne regrette aucune d’entre elle que j’ai fait lors de mon séjour à Playa. Je les recommande tous. Booker avec Vibe Riviera Maya Excursions!!!" },
+  { prenom: "Samya", origine: "St-Jérôme", excursion: "Cénote", note: 5, date: "2026-12",
+    texte: "Super bon service. Facile, rapide et efficace. Aucune complication et même une expérience que je garderais dans mes souvenirs toute ma vie ! J’ai adorer :) JE RECOMMANDE !" },
 ];
 const reviewsList = document.getElementById("reviews-list");
 if (AVIS.length) {
