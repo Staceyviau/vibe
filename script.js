@@ -245,6 +245,8 @@ document.getElementById("wa-send").addEventListener("click", () => {
 // Avis clients : seuls les avis validés par Vibe Riviera Maya sont ajoutés ici
 const AVIS = [
   // { prenom: "Marie", origine: "Montréal", excursion: "Bacalar", note: 5, texte: "…", date: "2026-12" },
+  { prenom: "Camille", origine: "Montréal", excursion: "Plusieurs excursions à Playa", note: 5, date: "2026-12",
+    texte: "Merci à Anastasia pour la facilité de booker les excursions et pour son accueil et sa bonne énergie. Je ne regrette aucune d’entre elle que j’ai fait lors de mon séjour à Playa. Je les recommande tous. Booker avec Vibe Riviera Maya Excursions!!!" },
 ];
 const reviewsList = document.getElementById("reviews-list");
 if (AVIS.length) {
