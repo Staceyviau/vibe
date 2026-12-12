@@ -249,6 +249,10 @@ const AVIS = [
     texte: "Merci à Anastasia pour la facilité de booker les excursions et pour son accueil et sa bonne énergie. Je ne regrette aucune d’entre elle que j’ai fait lors de mon séjour à Playa. Je les recommande tous. Booker avec Vibe Riviera Maya Excursions!!!" },
   { prenom: "Samya", origine: "St-Jérôme", excursion: "Cénote", note: 5, date: "2026-12",
     texte: "Super bon service. Facile, rapide et efficace. Aucune complication et même une expérience que je garderais dans mes souvenirs toute ma vie ! J’ai adorer :) JE RECOMMANDE !" },
+  { prenom: "Maya", excursion: "Isla Mujeres", note: 5, date: "2026-12",
+    texte: "J’ai adorer mon activité, et sincèrement, le service est impeccable. Les coût, l’es activités proposées et etc tout est parfait je vous le conseil!" },
+  { prenom: "Jeremy", origine: "Montréal", excursion: "Plusieurs excursions à Playa", note: 5, date: "2026-12",
+    texte: "Un énorme merci à Anastasia!! Elle est absolument insane! Super facile de booker les excursions avec elle, toujours accueillante, souriante et avec une énergie incroyable. Elle a vraiment une vibe exceptionnelle et rend l’expérience encore plus agréable. Je ne regrette absolument aucune des activités que j’ai réservées avec elle pendant mon séjour à Playa del Carmen. Je recommande à 1000 %! Si vous passez à Playa, réservez avec Anastasia chez Vibe Riviera Maya Excursions!!!" },
 ];
 const reviewsList = document.getElementById("reviews-list");
 if (AVIS.length) {
