@@ -15,8 +15,8 @@
     </button>
     <section class="vbot-panel" id="vbot-panel" role="dialog" aria-label="${tx("Assistant Vibe Riviera Maya")}" hidden>
       <header class="vbot-head">
-        <img class="vbot-avatar" src="/images/stacey.jpg" alt="Stacey, Vibe Riviera Maya" width="40" height="40">
-        <div><strong>Stacey · Vibe Riviera Maya</strong><small>${tx("Assistante virtuelle · réponses instantanées, Stacey prend le relais sur WhatsApp")}</small></div>
+        <img class="vbot-avatar" src="/images/stacey.jpg" alt="Vibe Riviera Maya" width="40" height="40">
+        <div><strong>Vibe Riviera Maya</strong><small>${tx("Assistante virtuelle · réponses instantanées, un membre de notre équipe prend le relais sur WhatsApp")}</small></div>
         <button type="button" class="vbot-close" aria-label="${tx("Fermer l'assistant")}">×</button>
       </header>
       <div class="vbot-log" aria-live="polite"></div>
@@ -115,7 +115,7 @@
   // ---- Réponses ----
   function greet() {
     bubble("bot", b => {
-      p(b, "Bonjour ! 👋 Je suis l'assistante virtuelle de Stacey, chez Vibe Riviera Maya.");
+      p(b, "Bonjour ! 👋 Je suis l'assistante virtuelle de Vibe Riviera Maya.");
       p(b, "Je connais nos 44 excursions, leurs prix du jour, les jours de départ et la réservation. Posez-moi votre question !");
     });
     setChips(["Que me conseillez-vous ?", "Prix de Bacalar", "Tours en quad", "Comment réserver ?", "Transport depuis l'hôtel ?"]);
@@ -132,7 +132,7 @@
         const h = document.createElement("strong"); h.textContent = t.name; card.appendChild(h);
         if (t.note) p(card, t.note);
         if (t.prices.length) t.prices.forEach(x => p(card, x).className = "vbot-price");
-        else if (wantsPrice) p(card, "Prix sur demande : Stacey vous répond sur WhatsApp.").className = "vbot-price";
+        else if (wantsPrice) p(card, "Prix sur demande : un membre de notre équipe vous répond sur WhatsApp.").className = "vbot-price";
         if (t.catNote && /taxe/i.test(t.catNote) && !/aucune/i.test(t.catNote) && !/taxe/i.test(t.note)) p(card, t.catNote.split("·").pop().trim());
         if (t.incl && t.incl.length && (wantsIncl || list.length === 1)) { const ul = document.createElement("ul"); t.incl.forEach(i => { const li = document.createElement("li"); li.textContent = i; ul.appendChild(li); }); card.appendChild(ul); }
         if (t.policy && list.length === 1) p(card, t.policy);
@@ -150,13 +150,13 @@
     { k: ["reserv", "book", "reserver", "booking", "inscri"], r: () => bubble("bot", b => {
       p(b, "Pour réserver, c'est simple :");
       p(b, "1. Remplissez le formulaire de réservation (excursion, date, nombre de personnes, hôtel).");
-      p(b, "2. Stacey vérifie la disponibilité et vous confirme l'horaire et le prix final par e-mail ou WhatsApp.");
+      p(b, "2. Un membre de notre équipe vérifie la disponibilité et vous confirme l'horaire et le prix final par e-mail ou WhatsApp.");
       p(b, "Aucun paiement en ligne : votre place est confirmée après vérification.");
       action(b, "Aller au formulaire", () => goto("#contact"));
       action(b, "Réserver sur WhatsApp", () => waLink("Bonjour Vibe Riviera Maya ! J'aimerais réserver une excursion."));
     }) },
     { k: ["pai", "payer", "carte", "credit", "cash", "espece", "acompte", "depot", "paypal", "virement", "pay", "pago", "tarjeta", "efectivo", "deposit", "anticipo", "transferencia"], r: () => bubble("bot", b => {
-      p(b, "Il n'y a pas de paiement sur le site. Une fois votre place confirmée, Stacey vous explique les modalités de paiement.");
+      p(b, "Il n'y a pas de paiement sur le site. Une fois votre place confirmée, un membre de notre équipe vous explique les modalités de paiement.");
       p(b, "Pour certaines excursions, comme Holbox au départ de Tulum, un acompte est demandé.");
       action(b, "Poser la question sur WhatsApp", () => waLink("Bonjour ! Quelles sont les modalités de paiement pour une excursion ?"));
     }) },
@@ -184,9 +184,9 @@
       p(b, "• Holbox : absence le jour du tour = 20 USD par personne\n• Isla Contoy : absence = prix total facturé");
       action(b, "Demander sur WhatsApp", () => waLink("Bonjour ! J'ai une question sur les conditions d'annulation."));
     }) },
-    { k: ["langue", "francais", "anglais", "english", "espagnol", "guide", "language", "idioma", "ingles", "espanol", "spanish", "french", "guia"], r: () => bubble("bot", "Vous pouvez réserver en français avec Stacey 🇫🇷🇨🇦 Plusieurs excursions ont un guide bilingue (espagnol et anglais). Demandez-nous pour une excursion précise !") },
+    { k: ["langue", "francais", "anglais", "english", "espagnol", "guide", "language", "idioma", "ingles", "espanol", "spanish", "french", "guia"], r: () => bubble("bot", "Vous pouvez réserver en français avec notre équipe 🇫🇷🇨🇦 Plusieurs excursions ont un guide bilingue (espagnol et anglais). Demandez-nous pour une excursion précise !") },
     { k: ["whatsapp", "telephone", "appeler", "contact", "joindre", "parler", "humain", "stacey", "phone", "talk", "hablar", "telefono"], r: () => bubble("bot", b => {
-      p(b, "Stacey vous répond sur WhatsApp au +52 984 130 6938.");
+      p(b, "Un membre de notre équipe vous répond sur WhatsApp au +52 984 130 6938.");
       action(b, "Écrire sur WhatsApp", () => waLink(lastQuestion ? tx("Bonjour ! {0}", lastQuestion) : "Bonjour Vibe Riviera Maya !"));
     }) },
     { k: ["meteo", "temps", "temperature", "pluie", "saison", "quand venir", "weather", "rain", "season", "clima", "lluvia", "temporada", "when to"], r: () => bubble("bot", "De décembre à avril, c'est la saison sèche : soleil, environ 25 à 30 °C et une mer calme. Idéal pour toutes les excursions ☀️") },
@@ -220,7 +220,7 @@
     }
     if (has(q, ["autre", "other", "another", "otra", "otro"])) { bubble("bot", "Bien sûr ! Écrivez le nom d'un lieu (Tulum, Cobá, Holbox, Akumal…) ou une envie (plage, ruines, aventure)."); return; }
     bubble("bot", b => {
-      p(b, "Je n'ai pas la réponse à cette question, mais Stacey peut vous répondre directement 😊");
+      p(b, "Je n'ai pas la réponse à cette question, mais un membre de notre équipe peut vous répondre directement 😊");
       action(b, "Envoyer ma question sur WhatsApp", () => waLink(tx("Bonjour Vibe Riviera Maya ! {0}", raw)));
     });
     setChips(["Que me conseillez-vous ?", "Comment réserver ?", "Voir les tarifs"]);

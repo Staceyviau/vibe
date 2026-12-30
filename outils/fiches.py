@@ -177,7 +177,7 @@ for dk, D in DESTINATIONS.items():
       </div>
     </section>
     <article class="container x-main">
-      <section class="x-block x-cta"><h2>Vous hésitez ?</h2><p>Dites-nous vos dates et ce que vous aimez : Stacey vous conseille l'activité idéale.</p><div class="x-actions"><a class="btn btn-wa-solid" href="{wa}" target="_blank" rel="noopener">Demander conseil sur WhatsApp</a><a class="btn btn-dark" href="/#contact">Faire une demande</a></div></section>
+      <section class="x-block x-cta"><h2>Vous hésitez ?</h2><p>Dites-nous vos dates et ce que vous aimez : un membre de notre équipe vous conseille l'activité idéale.</p><div class="x-actions"><a class="btn btn-wa-solid" href="{wa}" target="_blank" rel="noopener">Demander conseil sur WhatsApp</a><a class="btn btn-dark" href="/#contact">Faire une demande</a></div></section>
       <p class="x-back"><a href="/#excursions">← Toutes nos excursions</a></p>
     </article>
     <div class="x-sticky"><div class="x-sticky-price">{P[best]["price"]}</div><a class="btn btn-dark" href="#{acts[0]}">Choisir</a></div>

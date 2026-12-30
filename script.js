@@ -215,14 +215,13 @@ bookingForm.addEventListener("submit", async e => {
     "",
     tx("Merci pour votre demande chez Vibe Riviera Maya ! Elle est bien reçue."),
     "",
-    tx("Je regarde vos dates et vos envies, et je vous reviens très vite (normalement dans les 24 heures) avec une sélection d'excursions adaptées pour vous."),
+    tx("Nous regardons vos dates et vos envies, et nous vous répondons très vite (normalement dans les 24 heures) avec une sélection d'excursions adaptées pour vous."),
     "",
-    tx("Pour aller plus vite, écrivez-moi sur WhatsApp : {0}", `https://wa.me/${WHATSAPP}`),
+    tx("Pour aller plus vite, écrivez-nous sur WhatsApp : {0}", `https://wa.me/${WHATSAPP}`),
     "",
     tx("À très bientôt sous le soleil de la Riviera Maya !"),
     "",
-    "Stacey",
-    "Vibe Riviera Maya",
+    tx("L'équipe Vibe Riviera Maya"),
     "viberivieramaya.com",
   ].join("\n");
   const [mailOk, hubOk] = await Promise.all([sendAuto(subject, notif, d.email, autoreply), sendHubSpot(hub, ctx)]);
@@ -233,7 +232,7 @@ bookingForm.addEventListener("submit", async e => {
     bookingStatus.className = "form-status ok"; bookingStatus.innerHTML = "";
     const t = document.createElement("p"); t.className = "st-title"; t.textContent = tx("Merci {0} !", d.prenom);
     const m = document.createElement("p");
-    m.textContent = tx("Votre demande est bien reçue. Stacey vous prépare une sélection d'excursions adaptées et vous répond très vite. Pour aller plus vite, écrivez-nous sur WhatsApp :");
+    m.textContent = tx("Votre demande est bien reçue. Un membre de notre équipe vous prépare une sélection d'excursions adaptées et vous répond très vite. Pour aller plus vite, écrivez-nous sur WhatsApp :");
     const row = document.createElement("span"); row.className = "fallback-btns";
     const wa = document.createElement("a"); wa.className = "btn btn-wa"; wa.target = "_blank"; wa.rel = "noopener";
     wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`; wa.textContent = tx("Continuer sur WhatsApp");
