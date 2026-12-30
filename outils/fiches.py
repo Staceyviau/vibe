@@ -7,6 +7,8 @@ from urllib.parse import quote
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "outils"))
 from excursions import X, CATS, APPORTER, DESTINATIONS
+from fiches_seo import MARQUE, titre_seo, desc_seo
+import optimiser, traduire
 
 esc = html.escape
 WA = "529841306938"
@@ -44,6 +46,12 @@ def note_html(taxe):
     note = [f"{taxe} : à payer sur place, en argent liquide."] if taxe else []
     note.append("L'horaire de départ et le point de rencontre vous sont confirmés au moment de la réservation. Une question ? Écrivez-nous sur WhatsApp.")
     return "".join(f"<p>{esc(n)}</p>" for n in note)
+
+
+def set_head(s, titre, desc):
+    s = re.sub(r"<title>.*?</title>", lambda m: f"<title>{esc(titre)}</title>", s)
+    s = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + esc(titre.removesuffix(MARQUE)), s)
+    return re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + esc(desc), s)
 
 
 def set_main(s, main):
@@ -109,11 +117,10 @@ for slug, d in X.items():
     if dk:
         sibs = [a for a in DESTINATIONS[dk]["act"] if a != slug][:3]
         back = f'<a href="/excursions/{dk}/">← Toutes les activités : {esc(DESTINATIONS[dk]["name"])}</a>'
-        kicker = f'<a href="/excursions/{dk}/">{esc(DESTINATIONS[dk]["name"])}</a> · {esc(CATS[d["cat"]])}'
     else:
         sibs = [k for k, v in X.items() if v["cat"] == d["cat"] and k != slug and k not in PRINC][:3]
         back = '<a href="/#excursions">← Toutes nos excursions</a>'
-        kicker = esc(CATS[d["cat"]])
+    kicker = esc(CATS[d["cat"]])
     rel = "".join(f'<a class="x-rel" href="/excursions/{k}/"><img src="{X[k]["img"]}" alt="" loading="lazy"><span>{esc(P[k]["name"])}</span></a>' for k in sibs)
     prog = "".join(f"<li>{esc(x)}</li>" for x in d["prog"])
     wa = f"https://wa.me/{WA}?text=" + quote(f"Bonjour Vibe Riviera Maya ! Je souhaite réserver l'excursion « {p['name']} ». Date : … · Personnes : …")
@@ -139,7 +146,12 @@ for slug, d in X.items():
     </article>
     <div class="x-sticky"><div class="x-sticky-price">{p["price"]}</div><a class="btn btn-dark" href="{p["resa"]}">Réserver</a></div>
   """
-    (ROOT / "excursions" / slug / "index.html").write_text(set_main(p["s"], main), encoding="utf-8")
+    s = set_head(set_main(p["s"], main), titre_seo(p["name"], p["sub"]), desc_seo(d["desc"]))
+    etapes = [("Accueil", "/"), ("Excursions", "/excursions/")]
+    if dk:
+        etapes.append((DESTINATIONS[dk]["name"], f"/excursions/{dk}/"))
+    s = optimiser.ajouter_fil(s, etapes + [(p["name"], f"/excursions/{slug}/")])
+    (ROOT / "excursions" / slug / "index.html").write_text(s, encoding="utf-8")
 
 # ---- 3. Pages destinations ----
 for dk, D in DESTINATIONS.items():
@@ -170,15 +182,19 @@ for dk, D in DESTINATIONS.items():
     </article>
     <div class="x-sticky"><div class="x-sticky-price">{P[best]["price"]}</div><a class="btn btn-dark" href="#{acts[0]}">Choisir</a></div>
   """
-    s = set_main(P[first]["s"], main)
-    s = s.replace(f"/excursions/{first}/", f"/excursions/{dk}/")
-    s = re.sub(r"<title>.*?</title>", lambda m: f"<title>{esc(D['name'])} : excursions et activités | Vibe Riviera Maya</title>", s)
-    meta = esc(f"{D['name']} : {len(acts)} excursions et activités au départ de Playa del Carmen et de la Riviera Maya. {D['sub']}. Prix en pesos mexicains, réservation sur WhatsApp.")
-    s = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + meta, s)
+    # adresses de la page elle-même (canonical, aperçu…) : à changer avant d'insérer les cartes
+    s = set_main(P[first]["s"].replace(f"/excursions/{first}/", f"/excursions/{dk}/"), main)
+    meta = f"{D['name']} : {len(acts)} excursions au départ de Playa del Carmen. {D['sub']}."
+    if len(meta) < 125:
+        meta += " Réservation sur WhatsApp."
+    s = set_head(s, f"{D['name']} : excursions et activités{MARQUE}", meta)
     s = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + esc(D["sub"]), s)
-    s = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + esc(f"{D['name']} · Vibe Riviera Maya"), s)
     s = re.sub(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m.group(1) + esc(D["name"]), s)
-    s = re.sub(r'("@type": "TouristTrip", "name": ")[^"]*', lambda m: m.group(1) + D["name"], s)
+    liste = {"@context": "https://schema.org", "@type": "CollectionPage", "name": f"Excursions : {D['name']}", "description": D["desc"],
+             "url": f"{SITE}/excursions/{dk}/", "inLanguage": "fr", "mainEntity": {"@type": "ItemList", "itemListElement": [
+                 {"@type": "ListItem", "position": i, "name": P[a]["name"], "url": f"{SITE}/excursions/{a}/"} for i, a in enumerate(acts, 1)]}}
+    s = re.sub(r'<script type="application/ld\+json">.*?</script>', lambda m: optimiser.ld(liste), s, flags=re.S)
+    s = optimiser.ajouter_fil(s, [("Accueil", "/"), ("Excursions", "/excursions/"), (D["name"], f"/excursions/{dk}/")])
     out = ROOT / "excursions" / dk
     out.mkdir(exist_ok=True)
     if (ROOT / "excursions" / first / "partage.jpg").exists() and not (out / "partage.jpg").exists():
@@ -239,3 +255,5 @@ if sm.exists():
     sm.write_text(t, encoding="utf-8")
 
 print(f"{len(DESTINATIONS)} destinations, {len(X)} fiches d'activités, {len(cards)} cartes sur l'accueil")
+optimiser.main()
+traduire.main()

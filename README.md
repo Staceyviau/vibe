@@ -9,3 +9,8 @@ Site vitrine (HTML/CSS/JS, sans dépendance) pour vendre des tours et promouvoir
 
 ## Mise en ligne gratuite
 GitHub → Settings → Pages → Source : branche `main`, dossier `/` (root).
+
+## Modifier le site
+- Excursions : `outils/excursions.py`, puis `python3 outils/fiches.py` (prérequis : `pip install pillow`). Cette commande refait les fiches, les photos WebP, le plan du site et les versions `/en/` et `/es/`.
+- Ne pas modifier `en/` ni `es/` à la main : ils sont recréés à chaque fois.
+- Traductions : `outils/langues/en.json` et `es.json` (textes des pages), `textes.en.js` et `textes.es.js` (formulaire et assistante). La commande signale les textes pas encore traduits.

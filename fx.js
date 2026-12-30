@@ -1,6 +1,6 @@
 // Tarifs : prix fournisseur + marge de 660 MXN, convertis au taux du jour
 const MARGE_MXN = 660;
-const fmtNum = n => n.toLocaleString("fr-FR");
+const fmtNum = n => n.toLocaleString(document.documentElement.lang === "en" ? "en-US" : "fr-FR");
 function applyRates(r) {
   // r.MXN et r.CAD = combien vaut 1 USD
   document.querySelectorAll(".price[data-usd], .price[data-mxn]").forEach(el => {

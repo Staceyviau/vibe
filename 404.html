@@ -6,10 +6,8 @@
   <title>Page introuvable | Vibe Riviera Maya</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="manifest" href="/site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="preload" href="/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=d1efbe12">
 </head>
 <body>
   <main class="section center" style="min-height:100vh;display:grid;place-items:center">
@@ -18,11 +16,12 @@
       <h1 style="font-size:clamp(2.4rem,6vw,4rem);margin-bottom:1rem">Cette page s'est perdue <em>dans la jungle</em></h1>
       <p class="sub" style="margin-bottom:2rem">La page que vous cherchez n'existe pas ou a été déplacée.</p>
       <a href="/" class="btn btn-dark">Retour à l'accueil</a>
+      <p class="sub" style="margin-top:2rem"><a href="/en/" lang="en" hreflang="en" style="text-decoration:underline">Page not found: go to the English site</a><br><a href="/es/" lang="es" hreflang="es" style="text-decoration:underline">Página no encontrada: ir al sitio en español</a></p>
     </div>
   </main>
   <!-- Metricool : statistiques de visites -->
   <script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"cdc0f6ff38dfe35e6181c068db9b3a6c"})});</script>
   <!-- HubSpot : suivi des visites et collecte des formulaires -->
-  <script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/52374809.js"></script>
+  <script type="text/javascript" id="hs-script-loader" async defer src="https://js.hs-scripts.com/52374809.js"></script>
 </body>
 </html>

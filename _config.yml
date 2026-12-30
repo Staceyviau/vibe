@@ -1,0 +1,2 @@
+# GitHub Pages : ces fichiers de travail ne sont pas publiés sur le site
+exclude: [outils, README.md]

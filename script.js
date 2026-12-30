@@ -1,6 +1,10 @@
 // Numéro WhatsApp (format international, sans + ni espaces)
 const WHATSAPP = "529841306938";
 
+// Langue de la page : les textes anglais et espagnols sont dans textes.en.js et textes.es.js
+const LANG = document.documentElement.lang || "fr";
+const tx = (s, ...v) => ((window.VRM_TEXTES || {})[s] || s).replace(/\{(\d)\}/g, (_, i) => v[i] ?? "");
+
 document.getElementById("annee").textContent = new Date().getFullYear();
 
 // Barre de navigation : fond clair après défilement
@@ -101,14 +105,14 @@ async function sendWeb3(subject, data, replyto) {
 }
 
 async function submitForm(subject, data, statusEl, okTitle, okText, replyto, form, button) {
-  statusEl.className = "form-status"; statusEl.textContent = "Envoi en cours…";
+  statusEl.className = "form-status"; statusEl.textContent = tx("Envoi en cours…");
   if (button) button.disabled = true;
   const ok = await sendAuto(subject, data, replyto);
   if (button) button.disabled = false;
   if (ok) {
     statusEl.className = "form-status ok"; statusEl.innerHTML = "";
-    const t = document.createElement("p"); t.className = "st-title"; t.textContent = okTitle;
-    const m = document.createElement("p"); m.textContent = okText;
+    const t = document.createElement("p"); t.className = "st-title"; t.textContent = tx(okTitle);
+    const m = document.createElement("p"); m.textContent = tx(okText);
     statusEl.append(t, m); form.reset();
     statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
   } else {
@@ -117,19 +121,19 @@ async function submitForm(subject, data, statusEl, okTitle, okText, replyto, for
 }
 
 function toText(data) {
-  return "Bonjour Vibe Riviera Maya !\n\n" + Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join("\n");
+  return tx("Bonjour Vibe Riviera Maya !") + "\n\n" + Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join("\n");
 }
 
 function showFallback(subject, data, statusEl) {
   const body = toText(data);
   statusEl.className = "form-status err"; statusEl.innerHTML = "";
   const t = document.createElement("p");
-  t.textContent = "L'envoi automatique n'a pas abouti. Envoyez votre demande en un clic, elle est déjà rédigée :";
+  t.textContent = tx("L'envoi automatique n'a pas abouti. Envoyez votre demande en un clic, elle est déjà rédigée :");
   const row = document.createElement("span"); row.className = "fallback-btns";
   const mail = document.createElement("a"); mail.className = "btn btn-dark";
-  mail.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; mail.textContent = "Envoyer par e-mail";
+  mail.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; mail.textContent = tx("Envoyer par e-mail");
   const wa = document.createElement("a"); wa.className = "btn btn-wa"; wa.target = "_blank"; wa.rel = "noopener";
-  wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(body)}`; wa.textContent = "Envoyer sur WhatsApp";
+  wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(body)}`; wa.textContent = tx("Envoyer sur WhatsApp");
   row.append(mail, wa); statusEl.append(t, row);
 }
 
@@ -148,6 +152,10 @@ document.getElementById("picks").addEventListener("change", () => { document.get
 const kids = document.getElementById("bk-enfants"), agesWrap = document.getElementById("ages-wrap");
 const syncAges = () => { agesWrap.hidden = !(+kids.value > 0); };
 kids.addEventListener("input", syncAges); syncAges();
+// Langue préférée : celle de la page par défaut
+const prefLang = { en: "anglais", es: "espagnol" }[LANG];
+const setPrefLang = () => { if (prefLang && bookingForm.elements.langue) bookingForm.elements.langue.value = prefLang; };
+setPrefLang();
 
 function readForm() {
   const f = new FormData(bookingForm);
@@ -162,13 +170,13 @@ function readForm() {
 }
 function summary(d) {
   return [
-    `Bonjour Vibe Riviera Maya ! Je m'appelle ${d.prenom} ${d.nom}.`,
-    d.interets.length ? `Ce qui m'intéresse : ${d.interets.map(i => INTERESTS[i]).join(", ")}` : "",
-    d.offre ? `Excursion : ${d.offre}` : "",
-    d.date ? `Date souhaitée : ${d.date}` : "",
-    `Adultes : ${d.adultes} · Enfants : ${d.enfants}${d.ages ? ` (âges : ${d.ages})` : ""}`,
-    d.budget ? `Budget : ${BUDGETS[d.budget]} par personne` : "",
-    d.message ? `Message : ${d.message}` : "",
+    tx("Bonjour Vibe Riviera Maya ! Je m'appelle {0} {1}.", d.prenom, d.nom),
+    d.interets.length ? tx("Ce qui m'intéresse : {0}", d.interets.map(i => tx(INTERESTS[i])).join(", ")) : "",
+    d.offre ? tx("Excursion : {0}", d.offre) : "",
+    d.date ? tx("Date souhaitée : {0}", d.date) : "",
+    tx("Adultes : {0} · Enfants : {1}", d.adultes, d.enfants) + (d.ages ? tx(" (âges : {0})", d.ages) : ""),
+    d.budget ? tx("Budget : {0} par personne", tx(BUDGETS[d.budget])) : "",
+    d.message ? tx("Message : {0}", d.message) : "",
   ].filter(Boolean).join("\n");
 }
 function waMessage() { return summary(readForm()); }
@@ -183,7 +191,7 @@ bookingForm.addEventListener("submit", async e => {
   if (!bookingForm.reportValidity()) return;
 
   const button = bookingForm.querySelector('button[type="submit"]');
-  bookingStatus.className = "form-status"; bookingStatus.textContent = "Envoi en cours…";
+  bookingStatus.className = "form-status"; bookingStatus.textContent = tx("Envoi en cours…");
   button.disabled = true;
 
   const subject = `Nouvelle demande : ${d.prenom} ${d.nom} · ${d.interets.length} intérêt(s)${d.date ? " · " + d.date : ""}`;
@@ -192,7 +200,7 @@ bookingForm.addEventListener("submit", async e => {
     "Intérêts": d.interets.map(i => INTERESTS[i]).join(", "),
     "Excursion précise": d.offre || "Conseillez-moi", "Date souhaitée": d.date,
     "Adultes": d.adultes, "Enfants": d.enfants, "Âges des enfants": d.ages,
-    "Budget par personne": BUDGETS[d.budget] || "Pas de préférence", "Langue": LANGUES[d.langue],
+    "Budget par personne": BUDGETS[d.budget] || "Pas de préférence", "Langue": LANGUES[d.langue], "Version du site": { fr: "Française", en: "Anglaise", es: "Espagnole" }[LANG],
     "Hôtel ou quartier": d.hotel, "Commentaires": d.message,
   };
   const hub = {
@@ -203,15 +211,15 @@ bookingForm.addEventListener("submit", async e => {
   };
   const ctx = { pageUri: location.href, pageName: document.title };
   const autoreply = [
-    `Bonjour ${d.prenom},`,
+    tx("Bonjour {0},", d.prenom),
     "",
-    "Merci pour votre demande chez Vibe Riviera Maya ! Elle est bien reçue.",
+    tx("Merci pour votre demande chez Vibe Riviera Maya ! Elle est bien reçue."),
     "",
-    "Je regarde vos dates et vos envies, et je vous reviens très vite (normalement dans les 24 heures) avec une sélection d'excursions adaptées pour vous.",
+    tx("Je regarde vos dates et vos envies, et je vous reviens très vite (normalement dans les 24 heures) avec une sélection d'excursions adaptées pour vous."),
     "",
-    `Pour aller plus vite, écrivez-moi sur WhatsApp : https://wa.me/${WHATSAPP}`,
+    tx("Pour aller plus vite, écrivez-moi sur WhatsApp : {0}", `https://wa.me/${WHATSAPP}`),
     "",
-    "À très bientôt sous le soleil de la Riviera Maya !",
+    tx("À très bientôt sous le soleil de la Riviera Maya !"),
     "",
     "Stacey",
     "Vibe Riviera Maya",
@@ -223,14 +231,14 @@ bookingForm.addEventListener("submit", async e => {
   if (mailOk || hubOk) {
     const text = summary(d);
     bookingStatus.className = "form-status ok"; bookingStatus.innerHTML = "";
-    const t = document.createElement("p"); t.className = "st-title"; t.textContent = `Merci ${d.prenom} !`;
+    const t = document.createElement("p"); t.className = "st-title"; t.textContent = tx("Merci {0} !", d.prenom);
     const m = document.createElement("p");
-    m.textContent = "Votre demande est bien reçue. Stacey vous prépare une sélection d'excursions adaptées et vous répond très vite. Pour aller plus vite, écrivez-nous sur WhatsApp :";
+    m.textContent = tx("Votre demande est bien reçue. Stacey vous prépare une sélection d'excursions adaptées et vous répond très vite. Pour aller plus vite, écrivez-nous sur WhatsApp :");
     const row = document.createElement("span"); row.className = "fallback-btns";
     const wa = document.createElement("a"); wa.className = "btn btn-wa"; wa.target = "_blank"; wa.rel = "noopener";
-    wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`; wa.textContent = "Continuer sur WhatsApp";
+    wa.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`; wa.textContent = tx("Continuer sur WhatsApp");
     row.append(wa); bookingStatus.append(t, m, row);
-    bookingForm.reset(); syncAges();
+    bookingForm.reset(); syncAges(); setPrefLang();
     bookingStatus.scrollIntoView({ behavior: "smooth", block: "center" });
   } else {
     showFallback(subject, notif, bookingStatus);
@@ -259,10 +267,10 @@ if (AVIS.length) {
   document.getElementById("reviews-empty").hidden = true;
   AVIS.forEach(a => {
     const el = document.createElement("blockquote");
-    el.className = "review";
+    el.className = "review"; el.lang = "fr";
     el.innerHTML = '<p class="r-stars"></p><p class="r-text"></p><footer><strong></strong> <span></span></footer>';
     el.querySelector(".r-stars").textContent = "★".repeat(a.note) + "☆".repeat(5 - a.note);
-    el.querySelector(".r-stars").setAttribute("aria-label", `${a.note} sur 5`);
+    el.querySelector(".r-stars").setAttribute("aria-label", tx("{0} sur 5", a.note));
     el.querySelector(".r-text").textContent = a.texte;
     el.querySelector("strong").textContent = a.prenom + (a.origine ? `, ${a.origine}` : "");
     el.querySelector("span").textContent = "· " + a.excursion;
@@ -284,7 +292,7 @@ reviewForm.addEventListener("submit", e => {
 
 // Tarifs : prix fournisseur + marge de 660 MXN, convertis au taux du jour
 const MARGE_MXN = 660;
-const fmtNum = n => n.toLocaleString("fr-FR");
+const fmtNum = n => n.toLocaleString(LANG === "en" ? "en-US" : "fr-FR");
 function applyRates(r) {
   // r.MXN et r.CAD = combien vaut 1 USD
   document.querySelectorAll(".price[data-usd], .price[data-mxn]").forEach(el => {
